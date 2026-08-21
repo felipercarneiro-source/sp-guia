@@ -234,6 +234,14 @@ const esc = s => (s||'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&
 const CAM = {a:['amigo','amigo'],c:['chef','chef'],r:['critico','crítico'],g:['guia','guia']};
 let F = {q:'', bairro:new Set(), tipo:new Set(), cam:new Set(),
          doisMais:false, soRoteiro:false, curador:null, agrupar:'bairro', verGuia:false};
+// link direto: ?b=Pinheiros  ?b=Pinheiros|Vila+Madalena  ?t=Japonês  ?agr=tipo  ?g=1
+try{const U=new URLSearchParams(location.search);
+ (U.get('b')||'').split('|').filter(Boolean).forEach(v=>F.bairro.add(v));
+ (U.get('t')||'').split('|').filter(Boolean).forEach(v=>F.tipo.add(v));
+ if(U.get('cur')) F.curador=U.get('cur');
+ if(U.get('agr')==='tipo') F.agrupar='tipo';
+ if(U.get('g')==='1') F.verGuia=true;
+}catch(e){}
 let ROT = new Set();
 try{ ROT = new Set(JSON.parse(localStorage.getItem('sp2_roteiro')||'[]')); }catch(e){}
 const salva = () => { try{ localStorage.setItem('sp2_roteiro', JSON.stringify([...ROT])); }catch(e){} };
@@ -364,6 +372,8 @@ $('#curadores').onclick = e => { const b=e.target.closest('.p'); if(!b) return;
   F.curador = F.curador===b.dataset.h ? null : b.dataset.h;
   document.getElementById('lista').scrollIntoView({behavior:'smooth'}); render(); };
 
+pinta($('#agr'), v=>v===F.agrupar);
+$('#guia').setAttribute('aria-pressed', F.verGuia);
 $('#tema').onclick = () => { const r=document.documentElement;
   const escuro = r.getAttribute('data-theme')==='dark' ||
     (!r.getAttribute('data-theme') && matchMedia('(prefers-color-scheme:dark)').matches);
