@@ -96,6 +96,16 @@ input[type=search]::placeholder{color:var(--ink3)}
 .c{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
    padding:13px 14px 12px;box-shadow:var(--shadow);position:relative}
 .c.hi{border-color:var(--ai);border-left-width:3px}
+.c{border-left:4px solid var(--line)}
+.c.mich{border-left-color:#B98A1C;background:color-mix(in srgb,#C99C2E 26%,var(--card))}
+.c.favw{border-left-color:var(--kohaku);background:color-mix(in srgb,var(--kohaku) 14%,var(--card))}
+.c.duo{border-left-color:#24467C;background:color-mix(in srgb,#24467C 12%,var(--card))}
+.badge{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.06em;
+  text-transform:uppercase;padding:3px 8px;border-radius:999px;margin-bottom:7px;margin-right:5px}
+.badge.mich{background:#B98A1C;color:#fff}
+.badge.duo{background:#24467C;color:#fff}
+.mstar{color:#B98A1C;font-weight:900;margin-right:2px}
+.cend{color:#8A6A16;font-weight:600}
 .cn{font-family:"Bricolage Grotesque",sans-serif;font-size:18.5px;font-weight:700;
     line-height:1.18;letter-spacing:-.015em;padding-right:28px;text-wrap:balance}
 .cn a{color:inherit}
@@ -112,7 +122,7 @@ input[type=search]::placeholder{color:var(--ink3)}
 .tag.critico{color:var(--kohaku);border-color:color-mix(in srgb,var(--kohaku) 45%,transparent);
              background:color-mix(in srgb,var(--kohaku) 10%,transparent)}
 .tag.guia{color:var(--ink3);border-style:dashed}
-.tag.fav{color:#fff;background:var(--kohaku);border-color:var(--kohaku)}
+.tag.tfav{color:#fff;background:var(--kohaku);border-color:var(--kohaku);position:static}
 .cesp{font-size:13px;color:var(--ink2);margin-top:7px;line-height:1.45}
 .who{margin-top:8px;font-size:12.5px;color:var(--ink2);
      border-top:1px dashed var(--line);padding-top:7px}
@@ -171,6 +181,10 @@ footer{margin:52px 0 60px;padding-top:22px;border-top:1px solid var(--line);
   80 perfis — geotag, restaurante marcado no post e menção na legenda.
   Onde duas ou mais pessoas independentes convergem, o card ganha destaque.
   Nada aqui é pago, e nenhum restaurante sabe que está sendo listado.</p>
+  <p class="nota"><b>As cores dizem por que confiar:</b>
+  <b style="background:color-mix(in srgb,#24467C 14%,transparent);padding:1px 7px;border-radius:6px;color:#24467C">azul = 2+ pessoas frequentam</b>
+  <b style="background:color-mix(in srgb,var(--kohaku) 16%,transparent);padding:1px 7px;border-radius:6px;color:var(--kohaku)">âmbar = favorito do Felipe</b>
+  <b style="background:color-mix(in srgb,#C99C2E 22%,transparent);padding:1px 7px;border-radius:6px;color:#8C5F14">★ dourado = Guia Michelin</b></p>
   <div class="stats">
     <div class="stat"><b>370</b><span>lugares</span></div>
     <div class="stat"><b>140</b><span>com 2+ indicações</span></div>
@@ -266,7 +280,11 @@ function passa(x){
 }
 
 function card(x){
-  const tags = (x.fav?`<span class="tag fav">★ Favorito</span>`:'') +
+  const mich = /michelin|estrela|bib gourmand/i.test(x.d||'');
+  const wash = mich ? 'mich' : (x.fav ? 'favw' : (x.nb>1 ? 'duo' : ''));
+  const badge = (mich?`<span class="badge mich">★ Michelin</span>`:'') +
+    (x.nb>1?`<span class="badge duo">${x.nb} pessoas frequentam</span>`:'');
+  const tags = (x.fav?`<span class="tag tfav">★ Favorito do Felipe</span>`:'') +
     x.cams.map(c=>`<span class="tag ${CAM[c][0]}">${CAM[c][1]}</span>`).join('');
   const nomes = x.by.map(b=>`<b>${esc(b[1])}</b>`).join(', ');
   const who = `<div class="who"><span class="lbl">${x.nb>1?'indicaram:':'indicou:'}</span> ${nomes}` +
@@ -274,12 +292,13 @@ function card(x){
   const acts = [];
   if(x.ig) acts.push(`<a href="https://instagram.com/${esc(x.ig)}" target="_blank" rel="noopener">@${esc(x.ig)}</a>`);
   acts.push(`<a href="${gmaps(x)}" target="_blank" rel="noopener">mapa</a>`);
-  return `<article class="c${x.nb>1?' hi':''}">
+  return `<article class="c${x.nb>1?' hi':''} ${wash}">
     <button class="fav" data-id="${x.id}" aria-pressed="${ROT.has(x.id)}"
       aria-label="Salvar na lista">${ROT.has(x.id)?'★':'☆'}</button>
-    <div class="cn"><a href="${gmaps(x)}" target="_blank" rel="noopener"
+    ${badge}
+    <div class="cn">${mich?'<span class="mstar">★</span>':''}<a href="${gmaps(x)}" target="_blank" rel="noopener"
       title="Abrir no Google Maps">${esc(x.n)}</a></div>
-    <div class="cloc"><span class="t">${esc(x.t)}</span>${x.b?' · '+esc(x.b):''}</div>
+    <div class="cloc"><span class="t">${esc(x.t)}</span>${x.b?' · '+esc(x.b):''}${x.end?' · <span class="cend">'+esc(x.end)+'</span>':''}</div>
     ${x.d?`<div class="cesp">${esc(x.d)}</div>`:''}
     <div class="tags">${tags}</div>
     ${who}
